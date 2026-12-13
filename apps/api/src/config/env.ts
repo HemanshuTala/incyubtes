@@ -14,9 +14,14 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('7d'),
   CLIENT_URL: z
     .string()
-    .url()
     .default('http://localhost:5174')
-    .transform((url) => url.replace(/\/+$/, '')),
+    .transform((val) =>
+      val
+        .split(',')
+        .map((url) => url.trim().replace(/\/+$/, ''))
+        .filter(Boolean)
+        .join(','),
+    ),
 });
 
 const parsed = envSchema.safeParse(process.env);

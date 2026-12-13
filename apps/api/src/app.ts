@@ -13,17 +13,31 @@ import { sendSuccess } from './utils/apiResponse';
 
 export function createApp(): Express {
   const app = express();
+  const allowedOrigins = env.CLIENT_URL.split(',').filter(Boolean);
 
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
       credentials: true,
     }),
   );
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
+
+  app.get('/', (_req: Request, res: Response) => {
+    sendSuccess(res, 200, 'Stagecraft Event Ticket Booking API', {
+      health: '/api/health',
+      docs: '/api/docs',
+    });
+  });
 
   app.get('/api/health', (_req: Request, res: Response) => {
     sendSuccess(res, 200, 'Service is healthy', { status: 'ok' });
