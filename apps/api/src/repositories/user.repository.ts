@@ -4,8 +4,14 @@ import { prisma } from '../config/prisma';
 export type SafeUser = Omit<User, 'passwordHash'>;
 
 export function toSafeUser(user: User): SafeUser {
-  const { passwordHash: _removed, ...safeUser } = user;
-  return safeUser;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+  };
 }
 
 export const userRepository = {
