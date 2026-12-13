@@ -1,0 +1,37 @@
+import express, { Express, Request, Response } from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import { env } from './config/env';
+import { errorHandler } from './middleware/errorHandler';
+import { sendSuccess } from './utils/apiResponse';
+
+export function createApp(): Express {
+  const app = express();
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: env.CLIENT_URL,
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
+
+  app.get('/api/health', (_req: Request, res: Response) => {
+    sendSuccess(res, 200, 'Service is healthy', { status: 'ok' });
+  });
+
+  app.use((_req: Request, res: Response) => {
+    res.status(404).json({
+      success: false,
+      message: 'Route not found',
+      code: 'ROUTE_NOT_FOUND',
+    });
+  });
+
+  app.use(errorHandler);
+
+  return app;
+}
