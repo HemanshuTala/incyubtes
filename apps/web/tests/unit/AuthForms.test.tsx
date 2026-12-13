@@ -54,7 +54,7 @@ describe('LoginPage and RegisterPage Forms', () => {
     expect(await screen.findByText(/valid email/i)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/email address/i), 'aarav@example.com');
-    await user.type(screen.getByLabelText(/password/i), 'StrongPass123');
+    await user.type(screen.getByLabelText(/^password$/i), 'StrongPass123');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     await waitFor(() => {
@@ -83,7 +83,7 @@ describe('LoginPage and RegisterPage Forms', () => {
 
     await user.type(screen.getByLabelText(/full name/i), 'A');
     await user.type(screen.getByLabelText(/email address/i), 'invalid');
-    await user.type(screen.getByLabelText(/password/i), 'short');
+    await user.type(screen.getByLabelText(/^password$/i), 'short');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByText(/at least 2 characters/i)).toBeInTheDocument();
@@ -94,8 +94,8 @@ describe('LoginPage and RegisterPage Forms', () => {
     await user.type(screen.getByLabelText(/full name/i), 'Meera Kapoor');
     await user.clear(screen.getByLabelText(/email address/i));
     await user.type(screen.getByLabelText(/email address/i), 'meera@example.com');
-    await user.clear(screen.getByLabelText(/password/i));
-    await user.type(screen.getByLabelText(/password/i), 'StrongPass123');
+    await user.clear(screen.getByLabelText(/^password$/i));
+    await user.type(screen.getByLabelText(/^password$/i), 'StrongPass123');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => {
