@@ -1,5 +1,5 @@
 import { ApiSuccessResponse, User } from '../types/api';
-import { apiClient, extractApiError } from './apiClient';
+import { apiClient, extractApiError, setAccessToken } from './apiClient';
 
 export interface AuthPayload {
   user: User;
@@ -13,6 +13,7 @@ export const authService = {
         '/auth/register',
         input,
       );
+      setAccessToken(response.data.data.token);
       return response.data.data;
     } catch (error) {
       throw extractApiError(error);
@@ -22,6 +23,7 @@ export const authService = {
   async login(input: { email: string; password: string }): Promise<AuthPayload> {
     try {
       const response = await apiClient.post<ApiSuccessResponse<AuthPayload>>('/auth/login', input);
+      setAccessToken(response.data.data.token);
       return response.data.data;
     } catch (error) {
       throw extractApiError(error);
@@ -33,12 +35,15 @@ export const authService = {
       await apiClient.post('/auth/logout');
     } catch (error) {
       throw extractApiError(error);
+    } finally {
+      setAccessToken(null);
     }
   },
 
   async me(): Promise<User | null> {
     try {
-      const response = await apiClient.get<ApiSuccessResponse<{ user: User }>>('/auth/me');
+      const response =
+        await apiClient.get<ApiSuccessResponse<{ user: User | null }>>('/auth/session');
       return response.data.data.user;
     } catch (error) {
       const apiErr = extractApiError(error);

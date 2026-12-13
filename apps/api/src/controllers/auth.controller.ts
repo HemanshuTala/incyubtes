@@ -44,4 +44,17 @@ export const authController = {
       next(error);
     }
   },
+
+  async session(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      if (!req.user) {
+        sendSuccess(res, 200, 'No active session', { user: null });
+        return;
+      }
+      const user = await authService.getCurrentUser(req.user.id);
+      sendSuccess(res, 200, 'Session active', { user });
+    } catch (error) {
+      next(error);
+    }
+  },
 };

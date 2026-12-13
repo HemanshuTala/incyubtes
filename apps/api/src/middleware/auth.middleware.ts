@@ -59,6 +59,34 @@ export async function authenticate(
   }
 }
 
+export async function optionalAuthenticate(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const token = extractToken(req);
+  if (!token) {
+    next();
+    return;
+  }
+
+  try {
+    const payload = verifyAuthToken(token);
+    const user = await userRepository.findById(payload.sub);
+    if (user) {
+      req.user = {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      };
+    }
+  } catch {
+    // Guest or stale token: continue unauthenticated for optional session check.
+  }
+
+  next();
+}
+
 export function requireRole(...roles: Role[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {

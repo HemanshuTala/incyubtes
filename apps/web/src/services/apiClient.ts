@@ -3,12 +3,25 @@ import { ApiErrorResponse } from '../types/api';
 
 const baseURL = import.meta.env.VITE_API_URL || '/api';
 
+let accessToken: string | null = null;
+
+export function setAccessToken(token: string | null): void {
+  accessToken = token;
+}
+
 export const apiClient = axios.create({
   baseURL,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
+});
+
+apiClient.interceptors.request.use((config) => {
+  if (accessToken && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+  return config;
 });
 
 export class ApiClientError extends Error {

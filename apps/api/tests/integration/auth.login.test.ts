@@ -129,4 +129,10 @@ describe('Authentication Login & JWT Middleware', () => {
     const cookies = response.headers['set-cookie'];
     expect(cookies.some((cookie: string) => cookie.startsWith('token=;'))).toBe(true);
   });
+
+  it('returns 200 with null user on GET /api/auth/session for unauthenticated guests', async () => {
+    const guestRes = await request(app).get('/api/auth/session');
+    expect(guestRes.status).toBe(200);
+    expect(guestRes.body.data.user).toBeNull();
+  });
 });
