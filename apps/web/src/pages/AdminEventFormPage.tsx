@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -42,6 +43,7 @@ export function AdminEventFormPage() {
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [loadingExisting, setLoadingExisting] = useState(isEdit);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -108,9 +110,12 @@ export function AdminEventFormPage() {
     try {
       if (isEdit && id) {
         await eventService.updateEvent(id, payload);
+        await queryClient.invalidateQueries({ queryKey: ['event', id] });
       } else {
         await eventService.createEvent(payload);
       }
+      await queryClient.invalidateQueries({ queryKey: ['admin-events'] });
+      await queryClient.invalidateQueries({ queryKey: ['events'] });
       navigate('/admin', { replace: true });
     } catch (err) {
       setServerError(extractApiError(err).message);

@@ -34,6 +34,7 @@ export function MyBookingsPage() {
       });
       void queryClient.invalidateQueries({ queryKey: ['my-bookings'] });
       void queryClient.invalidateQueries({ queryKey: ['events'] });
+      void queryClient.invalidateQueries({ queryKey: ['event'] });
     },
     onError: (err) => {
       setConfirmTarget(null);

@@ -50,6 +50,7 @@ export function AdminDashboardPage() {
       });
       void queryClient.invalidateQueries({ queryKey: ['admin-events'] });
       void queryClient.invalidateQueries({ queryKey: ['events'] });
+      void queryClient.invalidateQueries({ queryKey: ['event', updated.id] });
     },
     onError: (err) => {
       setFeedback({ type: 'error', text: extractApiError(err).message });
@@ -69,6 +70,7 @@ export function AdminDashboardPage() {
       });
       void queryClient.invalidateQueries({ queryKey: ['admin-events'] });
       void queryClient.invalidateQueries({ queryKey: ['events'] });
+      void queryClient.invalidateQueries({ queryKey: ['event'] });
     },
     onError: (err) => {
       setDeleteTarget(null);
