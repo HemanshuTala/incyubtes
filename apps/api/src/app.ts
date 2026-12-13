@@ -2,7 +2,9 @@ import express, { Express, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env';
+import { openApiSpec } from './config/openapi';
 import { errorHandler } from './middleware/errorHandler';
 import authRoutes from './routes/auth.routes';
 import bookingRoutes from './routes/booking.routes';
@@ -24,6 +26,11 @@ export function createApp(): Express {
 
   app.get('/api/health', (_req: Request, res: Response) => {
     sendSuccess(res, 200, 'Service is healthy', { status: 'ok' });
+  });
+
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+  app.get('/api/docs.json', (_req: Request, res: Response) => {
+    res.json(openApiSpec);
   });
 
   app.use('/api/auth', authRoutes);
