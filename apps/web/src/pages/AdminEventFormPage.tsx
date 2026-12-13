@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -45,13 +45,37 @@ export function AdminEventFormPage() {
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [loadingExisting, setLoadingExisting] = useState(isEdit);
   const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    data: existingEvent,
+    isLoading: loadingExisting,
+    error: fetchError,
+  } = useQuery({
+    queryKey: ['event', id],
+    queryFn: () => eventService.getEventById(id!),
+    enabled: isEdit,
+  });
+
+  const formValues = useMemo<EventFormValues | undefined>(() => {
+    if (!existingEvent) return undefined;
+    return {
+      eventCode: existingEvent.eventCode,
+      name: existingEvent.name,
+      description: existingEvent.description,
+      venue: existingEvent.venue,
+      imageUrl: existingEvent.imageUrl ?? '',
+      category: existingEvent.category,
+      startAt: toDatetimeLocal(existingEvent.startAt),
+      endAt: toDatetimeLocal(existingEvent.endAt),
+      ticketPrice: Number(existingEvent.ticketPrice),
+      totalSeats: existingEvent.totalSeats,
+    };
+  }, [existingEvent]);
 
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors, isSubmitting },
   } = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
@@ -60,38 +84,8 @@ export function AdminEventFormPage() {
       ticketPrice: 500,
       totalSeats: 100,
     },
+    values: formValues,
   });
-
-  useEffect(() => {
-    if (!id) return;
-    let active = true;
-    eventService
-      .getEventById(id)
-      .then((event) => {
-        if (!active) return;
-        reset({
-          eventCode: event.eventCode,
-          name: event.name,
-          description: event.description,
-          venue: event.venue,
-          imageUrl: event.imageUrl ?? '',
-          category: event.category,
-          startAt: toDatetimeLocal(event.startAt),
-          endAt: toDatetimeLocal(event.endAt),
-          ticketPrice: Number(event.ticketPrice),
-          totalSeats: event.totalSeats,
-        });
-      })
-      .catch((err) => {
-        if (active) setServerError(extractApiError(err).message);
-      })
-      .finally(() => {
-        if (active) setLoadingExisting(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [id, reset]);
 
   const onSubmit = async (values: EventFormValues) => {
     setServerError(null);
@@ -145,13 +139,13 @@ export function AdminEventFormPage() {
           {isEdit ? 'Update Event Details' : 'Publish New Event'}
         </h1>
 
-        {serverError && (
+        {(serverError || fetchError) && (
           <div
             role="alert"
             className="mb-6 flex items-start gap-2.5 p-3 bg-[var(--color-accent-soft)] border border-[var(--color-accent)]/30 text-xs text-[var(--color-accent)]"
           >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{serverError}</span>
+            <span>{serverError || extractApiError(fetchError).message}</span>
           </div>
         )}
 

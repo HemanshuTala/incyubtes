@@ -31,7 +31,16 @@ export async function authenticate(
       throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
     }
 
-    const payload = verifyAuthToken(token);
+    let payload;
+    try {
+      payload = verifyAuthToken(token);
+    } catch (jwtError) {
+      if (jwtError instanceof TokenExpiredError) {
+        throw new AppError('Authentication token has expired', 401, 'TOKEN_EXPIRED');
+      }
+      throw new AppError('Invalid authentication token', 401, 'UNAUTHORIZED');
+    }
+
     const user = await userRepository.findById(payload.sub);
 
     if (!user) {
@@ -46,15 +55,7 @@ export async function authenticate(
 
     next();
   } catch (error) {
-    if (error instanceof AppError) {
-      next(error);
-      return;
-    }
-    if (error instanceof TokenExpiredError) {
-      next(new AppError('Authentication token has expired', 401, 'TOKEN_EXPIRED'));
-      return;
-    }
-    next(new AppError('Invalid authentication token', 401, 'UNAUTHORIZED'));
+    next(error);
   }
 }
 

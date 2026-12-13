@@ -50,10 +50,11 @@ export const bookingRepository = {
   }): Promise<Booking & { event: Event }> {
     const { userId, eventId, tickets } = params;
 
-    return prisma.$transaction(async (tx) => {
-      const updatedRows = await tx.$queryRaw<
-        Array<{ ticketPrice: Prisma.Decimal; availableSeats: number }>
-      >`
+    return prisma.$transaction(
+      async (tx) => {
+        const updatedRows = await tx.$queryRaw<
+          Array<{ ticketPrice: Prisma.Decimal; availableSeats: number }>
+        >`
         UPDATE "events"
         SET "available_seats" = "available_seats" - ${tickets},
             "updated_at" = NOW()
@@ -64,49 +65,51 @@ export const bookingRepository = {
         RETURNING "ticket_price" AS "ticketPrice", "available_seats" AS "availableSeats"
       `;
 
-      if (updatedRows.length === 0) {
-        const existingEvent = await tx.event.findUnique({
-          where: { id: eventId },
-        });
+        if (updatedRows.length === 0) {
+          const existingEvent = await tx.event.findUnique({
+            where: { id: eventId },
+          });
 
-        if (!existingEvent || existingEvent.deletedAt !== null) {
-          throw new AppError('Event not found', 404, 'EVENT_NOT_FOUND');
-        }
+          if (!existingEvent || existingEvent.deletedAt !== null) {
+            throw new AppError('Event not found', 404, 'EVENT_NOT_FOUND');
+          }
 
-        if (existingEvent.startAt <= new Date()) {
+          if (existingEvent.startAt <= new Date()) {
+            throw new AppError(
+              'Cannot book tickets for an event that has already started',
+              409,
+              'EVENT_ALREADY_STARTED',
+            );
+          }
+
           throw new AppError(
-            'Cannot book tickets for an event that has already started',
+            existingEvent.availableSeats === 0
+              ? 'This event is sold out'
+              : `Only ${existingEvent.availableSeats} seat(s) remaining`,
             409,
-            'EVENT_ALREADY_STARTED',
+            'INSUFFICIENT_SEATS',
           );
         }
 
-        throw new AppError(
-          existingEvent.availableSeats === 0
-            ? 'This event is sold out'
-            : `Only ${existingEvent.availableSeats} seat(s) remaining`,
-          409,
-          'INSUFFICIENT_SEATS',
-        );
-      }
+        const unitPrice = new Prisma.Decimal(updatedRows[0].ticketPrice);
+        const totalPrice = unitPrice.mul(tickets);
 
-      const unitPrice = new Prisma.Decimal(updatedRows[0].ticketPrice);
-      const totalPrice = unitPrice.mul(tickets);
-
-      return tx.booking.create({
-        data: {
-          userId,
-          eventId,
-          tickets,
-          unitPriceAtBooking: unitPrice,
-          totalPrice,
-          status: BookingStatus.CONFIRMED,
-        },
-        include: {
-          event: true,
-        },
-      });
-    });
+        return tx.booking.create({
+          data: {
+            userId,
+            eventId,
+            tickets,
+            unitPriceAtBooking: unitPrice,
+            totalPrice,
+            status: BookingStatus.CONFIRMED,
+          },
+          include: {
+            event: true,
+          },
+        });
+      },
+      { maxWait: 10_000, timeout: 15_000 },
+    );
   },
 
   async findByUserId(userId: string): Promise<Array<Booking & { event: Event }>> {
@@ -123,80 +126,87 @@ export const bookingRepository = {
   }): Promise<Booking & { event: Event }> {
     const { bookingId, userId } = params;
 
-    return prisma.$transaction(async (tx) => {
-      const lockedRows = await tx.$queryRaw<
-        Array<{
-          id: string;
-          userId: string;
-          eventId: string;
-          tickets: number;
-          status: BookingStatus;
-        }>
-      >`
+    return prisma.$transaction(
+      async (tx) => {
+        const lockedRows = await tx.$queryRaw<
+          Array<{
+            id: string;
+            userId: string;
+            eventId: string;
+            tickets: number;
+            status: BookingStatus;
+          }>
+        >`
         SELECT "id", "user_id" AS "userId", "event_id" AS "eventId", "tickets", "status"
         FROM "bookings"
         WHERE "id" = ${bookingId}::uuid
         FOR UPDATE
       `;
 
-      if (lockedRows.length === 0) {
-        throw new AppError('Booking not found', 404, 'BOOKING_NOT_FOUND');
-      }
+        if (lockedRows.length === 0) {
+          throw new AppError('Booking not found', 404, 'BOOKING_NOT_FOUND');
+        }
 
-      const lockedBooking = lockedRows[0];
+        const lockedBooking = lockedRows[0];
 
-      if (lockedBooking.userId !== userId) {
-        throw new AppError('You do not have permission to cancel this booking', 403, 'FORBIDDEN');
-      }
+        if (lockedBooking.userId !== userId) {
+          throw new AppError('You do not have permission to cancel this booking', 403, 'FORBIDDEN');
+        }
 
-      if (lockedBooking.status === BookingStatus.CANCELLED) {
-        throw new AppError('Booking has already been cancelled', 409, 'BOOKING_ALREADY_CANCELLED');
-      }
+        if (lockedBooking.status === BookingStatus.CANCELLED) {
+          throw new AppError(
+            'Booking has already been cancelled',
+            409,
+            'BOOKING_ALREADY_CANCELLED',
+          );
+        }
 
-      const eventRows = await tx.$queryRaw<Array<{ id: string; startAt: Date }>>`
+        const eventRows = await tx.$queryRaw<Array<{ id: string; startAt: Date }>>`
         SELECT "id", "start_at" AS "startAt"
         FROM "events"
         WHERE "id" = ${lockedBooking.eventId}::uuid
         FOR UPDATE
       `;
 
-      if (eventRows.length === 0) {
-        throw new AppError('Associated event not found', 404, 'EVENT_NOT_FOUND');
-      }
+        if (eventRows.length === 0) {
+          throw new AppError('Associated event not found', 404, 'EVENT_NOT_FOUND');
+        }
 
-      if (eventRows[0].startAt <= new Date()) {
-        throw new AppError(
-          'Cannot cancel booking after the event has started',
-          409,
-          'EVENT_ALREADY_STARTED',
-        );
-      }
+        if (eventRows[0].startAt <= new Date()) {
+          throw new AppError(
+            'Cannot cancel booking after the event has started',
+            409,
+            'EVENT_ALREADY_STARTED',
+          );
+        }
 
-      const updatedBooking = await tx.booking.update({
-        where: { id: bookingId },
-        data: {
-          status: BookingStatus.CANCELLED,
-          cancelledAt: new Date(),
-        },
-      });
+        const updatedBooking = await tx.booking.update({
+          where: { id: bookingId },
+          data: {
+            status: BookingStatus.CANCELLED,
+            cancelledAt: new Date(),
+          },
+        });
 
-      await tx.$executeRaw`
+        await tx.$executeRaw`
         UPDATE "events"
         SET "available_seats" = "available_seats" + ${lockedBooking.tickets},
             "updated_at" = NOW()
         WHERE "id" = ${lockedBooking.eventId}::uuid
       `;
 
-      const refreshed = await tx.booking.findUnique({
-        where: { id: updatedBooking.id },
-        include: { event: true },
-      });
+        const refreshed = await tx.booking.findUnique({
+          where: { id: updatedBooking.id },
+          include: { event: true },
+        });
 
-      if (!refreshed) {
-        throw new AppError('Booking not found after update', 404, 'BOOKING_NOT_FOUND');
-      }
+        if (!refreshed) {
+          throw new AppError('Booking not found after update', 404, 'BOOKING_NOT_FOUND');
+        }
 
-      return refreshed;
-    });
+        return refreshed;
+      },
+      { maxWait: 10_000, timeout: 15_000 },
+    );
   },
 };

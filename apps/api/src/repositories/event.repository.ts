@@ -193,8 +193,9 @@ export const eventRepository = {
   },
 
   async addSeatsAtomically(id: string, seats: number): Promise<Event | null> {
-    return prisma.$transaction(async (tx) => {
-      const updatedCount = await tx.$executeRaw`
+    return prisma.$transaction(
+      async (tx) => {
+        const updatedCount = await tx.$executeRaw`
         UPDATE "events"
         SET "total_seats" = "total_seats" + ${seats},
             "available_seats" = "available_seats" + ${seats},
@@ -203,11 +204,13 @@ export const eventRepository = {
           AND "deleted_at" IS NULL
       `;
 
-      if (updatedCount === 0) {
-        return null;
-      }
+        if (updatedCount === 0) {
+          return null;
+        }
 
-      return tx.event.findUnique({ where: { id } });
-    });
+        return tx.event.findUnique({ where: { id } });
+      },
+      { maxWait: 10_000, timeout: 15_000 },
+    );
   },
 };
