@@ -5,3 +5,5 @@ coverage
 playwright-report
 test-results
 apps/api/prisma/migrations
+prompts/*.jsonl
+docs/api/openapi.json
