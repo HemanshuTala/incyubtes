@@ -3,7 +3,7 @@ import { Role } from '@prisma/client';
 import { AppError } from '../errors/AppError';
 import { SafeUser, toSafeUser, userRepository } from '../repositories/user.repository';
 import { signAuthToken } from '../utils/jwt';
-import { RegisterInput } from '../validators/auth.validator';
+import { RegisterInput, LoginInput } from '../validators/auth.validator';
 
 export interface AuthResult {
   user: SafeUser;
@@ -37,5 +37,38 @@ export const authService = {
       user: toSafeUser(createdUser),
       token,
     };
+  },
+
+  async login(input: LoginInput): Promise<AuthResult> {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const user = await userRepository.findByEmail(normalizedEmail);
+
+    if (!user) {
+      throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
+    }
+
+    const passwordMatches = await bcrypt.compare(input.password, user.passwordHash);
+    if (!passwordMatches) {
+      throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
+    }
+
+    const token = signAuthToken({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    });
+
+    return {
+      user: toSafeUser(user),
+      token,
+    };
+  },
+
+  async getCurrentUser(userId: string): Promise<SafeUser> {
+    const user = await userRepository.findById(userId);
+    if (!user) {
+      throw new AppError('User not found', 404, 'USER_NOT_FOUND');
+    }
+    return toSafeUser(user);
   },
 };
