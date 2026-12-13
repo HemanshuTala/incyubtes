@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { env } from './config/env';
 import { errorHandler } from './middleware/errorHandler';
 import authRoutes from './routes/auth.routes';
+import bookingRoutes from './routes/booking.routes';
 import eventRoutes from './routes/event.routes';
 import { sendSuccess } from './utils/apiResponse';
 
@@ -27,6 +28,7 @@ export function createApp(): Express {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/events', eventRoutes);
+  app.use('/api/bookings', bookingRoutes);
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({
