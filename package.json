@@ -2,7 +2,7 @@
   "name": "event-ticket-booking",
   "version": "1.0.0",
   "private": true,
-  "description": "Event Ticket Booking System — Incubyte TDD Kata Full-Stack Monorepo",
+  "description": "Event Ticket Booking System - Incubyte TDD Kata Full-Stack Monorepo",
   "workspaces": [
     "apps/api",
     "apps/web"

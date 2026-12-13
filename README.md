@@ -1,4 +1,4 @@
-# Stagecraft — Event Ticket Booking System
+# Stagecraft - Event Ticket Booking System
 
 A full-stack, transactional Event Ticket Booking System built for the **Incubyte TDD Kata** using **Test-Driven Development (RED → GREEN → REFACTOR)**, **PostgreSQL + Prisma ORM**, **Node.js / Express / TypeScript**, and **React / TypeScript / Tailwind CSS**.
 
@@ -230,7 +230,7 @@ Inside `prisma.$transaction`:
      AND "deleted_at" IS NULL
    RETURNING "ticket_price" AS "ticketPrice", "available_seats" AS "availableSeats";
    ```
-2. Because PostgreSQL acquires a row-level write lock during `UPDATE`, concurrent transactions serialize cleanly on the event row—no overselling is possible.
+2. Because PostgreSQL acquires a row-level write lock during `UPDATE`, concurrent transactions serialize cleanly on the event row, so no overselling is possible.
 3. If `0` rows match, the service inspects the event inside the transaction to return `404 EVENT_NOT_FOUND`, `409 EVENT_ALREADY_STARTED`, or `409 INSUFFICIENT_SEATS`.
 4. `totalPrice` is computed with `Prisma.Decimal.mul(tickets)` and persisted with `unitPriceAtBooking` in the same transaction; any insertion failure rolls back the seat deduction automatically.
 
@@ -414,7 +414,7 @@ Executed against local PostgreSQL 16 (`localhost:5434` for API tests; `localhost
 | ---------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | **Backend (`apps/api`)**     | `npm run test:api`                                      | 8 files (`auth.register`, `auth.login`, `events.management`, `events.search`, `bookings.create`, `bookings.cancel`, `bookings.concurrency`, `validators`) | **48 / 48 passed** |
 | **Frontend (`apps/web`)**    | `npm run test:web`                                      | 4 files (`AuthForms`, `EventDiscovery`, `BookingFlow`, `AdminUI`)                                                                                         | **8 / 8 passed**   |
-| **End-to-End (Playwright)**  | `npm run test:e2e`                                      | 1 spec (`booking-journey.spec.ts` — user journey + admin journey)                                                                                         | **2 / 2 passed**   |
+| **End-to-End (Playwright)**  | `npm run test:e2e`                                      | 1 spec (`booking-journey.spec.ts`: user journey + admin journey)                                                                                          | **2 / 2 passed**   |
 | **Production Builds & Lint** | `npm run build && npm run lint && npm run format:check` | Both workspaces                                                                                                                                           | **0 errors**       |
 
 ---
@@ -446,9 +446,9 @@ Executed against local PostgreSQL 16 (`localhost:5434` for API tests; `localhost
 **Antigravity AI** was used as an engineering pair-programming assistant throughout this project, with every architectural choice, database constraint, test assertion, and UI implementation reviewed and verified against live PostgreSQL and browser execution.
 
 - **Architecture & Database Design**: Antigravity helped structure the npm workspaces monorepo and translate business invariants into Prisma models plus custom PostgreSQL `CHECK` constraints and functional `LOWER(...)` unique indexes inside real migrations.
-- **TDD Workflow & Test Authoring**: We followed strict **RED → GREEN → REFACTOR** cycles—writing failing integration and React Testing Library specs first, verifying expected failures, implementing the smallest clean solution, and adding PostgreSQL concurrency tests (5-seat contention and 12-user race for 3 seats) plus concurrent cancellation tests.
-- **Implementation & Debugging**: Antigravity generated boilerplate routes, Zod schemas, and React pages, and helped diagnose real issues caught by testing—including an ESLint unused destructured field (`toSafeUser`), a `vite-env.d.ts` missing type reference, port `5173` conflict on the local machine (resolved cleanly by moving Stagecraft to `5174`), and a genuine React Query cache invalidation bug caught by Playwright E2E where cancelling a booking did not invalidate the `['event', id]` detail query.
+- **TDD Workflow & Test Authoring**: We followed strict **RED → GREEN → REFACTOR** cycles: writing failing integration and React Testing Library specs first, verifying expected failures, implementing the smallest clean solution, and adding PostgreSQL concurrency tests (5-seat contention and 12-user race for 3 seats) plus concurrent cancellation tests.
+- **Implementation & Debugging**: Antigravity generated boilerplate routes, Zod schemas, and React pages, and helped diagnose real issues caught by testing, including an ESLint unused destructured field (`toSafeUser`), a `vite-env.d.ts` missing type reference, port `5173` conflict on the local machine (resolved cleanly by moving Stagecraft to `5174`), and a genuine React Query cache invalidation bug caught by Playwright E2E where cancelling a booking did not invalidate the `['event', id]` detail query.
 - **Frontend Design**: Rather than accepting a generic dashboard look, I directed the visual system toward a warm editorial palette (`#FAF7F2` canvas, `Fraunces` serif headings, `Plus Jakarta Sans` UI copy, `JetBrains Mono` codes/prices) with restraint on gradients and zero synthetic metrics.
 - **Documentation & Transparency**: Antigravity compiled the OpenAPI specification, Mermaid architecture/ER diagrams, and test reports directly from observed files and command outputs. All original conversation history is preserved verbatim in [`prompts/antigravity-session-transcript.jsonl`](prompts/antigravity-session-transcript.jsonl).
 
-**Reflection on Advantages & Limitations**: AI pair-programming significantly accelerated boilerplate setup, schema translation, and comprehensive edge-case test generation. Its primary limitation is that generated frontend state wiring or environment assumptions (like React Query cache keys across route transitions, Windows Playwright binary policies, or port collisions) only become visible when tested end-to-end against real browsers and a live PostgreSQL instance—making strict TDD and Playwright E2E verification indispensable.
+**Reflection on Advantages & Limitations**: AI pair-programming significantly accelerated boilerplate setup, schema translation, and comprehensive edge-case test generation. Its primary limitation is that generated frontend state wiring or environment assumptions (like React Query cache keys across route transitions, Windows Playwright binary policies, or port collisions) only become visible when tested end-to-end against real browsers and a live PostgreSQL instance, making strict TDD and Playwright E2E verification indispensable.

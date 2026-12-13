@@ -1,7 +1,7 @@
 export const openApiSpec = {
   openapi: '3.0.3',
   info: {
-    title: 'Stagecraft — Event Ticket Booking API',
+    title: 'Stagecraft - Event Ticket Booking API',
     version: '1.0.0',
     description:
       'Transactional Event Ticket Booking System REST API built with Express, TypeScript, Prisma ORM, and PostgreSQL.',

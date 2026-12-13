@@ -77,7 +77,7 @@ async function main() {
     },
     {
       eventCode: 'THE-GLASS-ACT-2026',
-      name: 'The Glass Conservatory — Premiere Run',
+      name: 'The Glass Conservatory: Premiere Run',
       description:
         'A tightly staged three-act contemporary play exploring memory, architecture, and family legacy. Directed by Mira Sen with live cello accompaniment.',
       venue: 'Prithvi Repertory Stage, Mumbai',
