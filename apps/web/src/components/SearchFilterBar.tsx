@@ -26,12 +26,12 @@ export function SearchFilterBar({ filters, onChange, onReset }: SearchFilterBarP
 
   const hasActiveFilters = Boolean(
     filters.q ||
-      filters.venue ||
-      filters.category ||
-      filters.startDate ||
-      filters.endDate ||
-      filters.minPrice ||
-      filters.maxPrice,
+    filters.venue ||
+    filters.category ||
+    filters.startDate ||
+    filters.endDate ||
+    filters.minPrice ||
+    filters.maxPrice,
   );
 
   return (
@@ -117,7 +117,10 @@ export function SearchFilterBar({ filters, onChange, onReset }: SearchFilterBarP
       {showAdvanced && (
         <div className="bg-[var(--color-paper)] border border-[var(--color-border)] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div>
-            <label htmlFor="filter-venue" className="block text-xs font-medium text-[var(--color-ink-muted)] mb-1">
+            <label
+              htmlFor="filter-venue"
+              className="block text-xs font-medium text-[var(--color-ink-muted)] mb-1"
+            >
               Venue / City
             </label>
             <input
@@ -130,7 +133,10 @@ export function SearchFilterBar({ filters, onChange, onReset }: SearchFilterBarP
             />
           </div>
           <div>
-            <label htmlFor="filter-start-date" className="block text-xs font-medium text-[var(--color-ink-muted)] mb-1">
+            <label
+              htmlFor="filter-start-date"
+              className="block text-xs font-medium text-[var(--color-ink-muted)] mb-1"
+            >
               From date
             </label>
             <input
@@ -142,7 +148,10 @@ export function SearchFilterBar({ filters, onChange, onReset }: SearchFilterBarP
             />
           </div>
           <div>
-            <label htmlFor="filter-end-date" className="block text-xs font-medium text-[var(--color-ink-muted)] mb-1">
+            <label
+              htmlFor="filter-end-date"
+              className="block text-xs font-medium text-[var(--color-ink-muted)] mb-1"
+            >
               To date
             </label>
             <input
@@ -154,7 +163,10 @@ export function SearchFilterBar({ filters, onChange, onReset }: SearchFilterBarP
             />
           </div>
           <div>
-            <label htmlFor="filter-min-price" className="block text-xs font-medium text-[var(--color-ink-muted)] mb-1">
+            <label
+              htmlFor="filter-min-price"
+              className="block text-xs font-medium text-[var(--color-ink-muted)] mb-1"
+            >
               Min price (INR)
             </label>
             <input
@@ -168,7 +180,10 @@ export function SearchFilterBar({ filters, onChange, onReset }: SearchFilterBarP
             />
           </div>
           <div>
-            <label htmlFor="filter-max-price" className="block text-xs font-medium text-[var(--color-ink-muted)] mb-1">
+            <label
+              htmlFor="filter-max-price"
+              className="block text-xs font-medium text-[var(--color-ink-muted)] mb-1"
+            >
               Max price (INR)
             </label>
             <input

@@ -3,7 +3,9 @@ import { EventCategory, Role } from '@prisma/client';
 import { prisma } from '../../src/config/prisma';
 
 export async function resetDatabase(): Promise<void> {
-  await prisma.$executeRawUnsafe('TRUNCATE TABLE "bookings", "events", "users" RESTART IDENTITY CASCADE');
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE TABLE "bookings", "events", "users" RESTART IDENTITY CASCADE',
+  );
 }
 
 export async function createTestUser(overrides?: {
@@ -50,11 +52,15 @@ export async function createTestEvent(overrides?: {
         overrides?.eventCode ??
         `EVT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
       name: overrides?.name ?? 'Test Concert Event',
-      description: overrides?.description ?? 'A live concert event for automated integration tests.',
+      description:
+        overrides?.description ?? 'A live concert event for automated integration tests.',
       venue: overrides?.venue ?? 'Main Auditorium',
       category: overrides?.category ?? EventCategory.CONCERT,
       startAt,
-      endAt: overrides?.endAt === undefined ? new Date(startAt.getTime() + 2 * 60 * 60 * 1000) : overrides.endAt,
+      endAt:
+        overrides?.endAt === undefined
+          ? new Date(startAt.getTime() + 2 * 60 * 60 * 1000)
+          : overrides.endAt,
       ticketPrice: overrides?.ticketPrice ?? '500.00',
       totalSeats,
       availableSeats,

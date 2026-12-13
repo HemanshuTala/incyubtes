@@ -193,7 +193,10 @@ export const openApiSpec = {
           {
             name: 'category',
             in: 'query',
-            schema: { type: 'string', enum: ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE', 'OTHER'] },
+            schema: {
+              type: 'string',
+              enum: ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE', 'OTHER'],
+            },
           },
           { name: 'startDate', in: 'query', schema: { type: 'string' } },
           { name: 'endDate', in: 'query', schema: { type: 'string' } },
@@ -215,21 +218,27 @@ export const openApiSpec = {
       get: {
         tags: ['Events'],
         summary: 'Get event details by UUID',
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+        ],
         responses: { '200': { description: 'Event details' }, '404': { description: 'Not found' } },
       },
       put: {
         tags: ['Events (Admin)'],
         summary: 'Update event details (ADMIN only)',
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+        ],
         responses: { '200': { description: 'Updated event' } },
       },
       delete: {
         tags: ['Events (Admin)'],
         summary: 'Soft-delete an event preserving booking history (ADMIN only)',
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+        ],
         responses: { '200': { description: 'Event archived/soft-deleted' } },
       },
     },
@@ -238,7 +247,9 @@ export const openApiSpec = {
         tags: ['Events (Admin)'],
         summary: 'Atomically add seats to totalSeats and availableSeats (ADMIN only)',
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+        ],
         requestBody: {
           required: true,
           content: {
@@ -259,7 +270,9 @@ export const openApiSpec = {
         tags: ['Bookings'],
         summary: 'Transactionally book 1 or more tickets for an upcoming event',
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+        ],
         requestBody: {
           required: true,
           content: {
@@ -293,7 +306,9 @@ export const openApiSpec = {
         tags: ['Bookings'],
         summary: 'Transactionally cancel a confirmed booking and restore seats',
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+        ],
         responses: {
           '200': { description: 'Booking cancelled and seats restored' },
           '403': { description: 'Booking belongs to another user' },

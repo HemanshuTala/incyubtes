@@ -18,9 +18,7 @@ export interface SerializedBooking {
   event?: SerializedEvent & { deletedAt: Date | null };
 }
 
-export function serializeBooking(
-  booking: Booking & { event?: Event },
-): SerializedBooking {
+export function serializeBooking(booking: Booking & { event?: Event }): SerializedBooking {
   return {
     id: booking.id,
     userId: booking.userId,
@@ -148,11 +146,7 @@ export const bookingRepository = {
       const lockedBooking = lockedRows[0];
 
       if (lockedBooking.userId !== userId) {
-        throw new AppError(
-          'You do not have permission to cancel this booking',
-          403,
-          'FORBIDDEN',
-        );
+        throw new AppError('You do not have permission to cancel this booking', 403, 'FORBIDDEN');
       }
 
       if (lockedBooking.status === BookingStatus.CANCELLED) {

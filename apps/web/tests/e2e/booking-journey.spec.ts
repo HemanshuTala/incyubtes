@@ -51,7 +51,10 @@ test.describe('Stagecraft End-to-End Journeys', () => {
     await expect(page).toHaveURL('/bookings');
     await expect(page.getByText(/nocturne symphony under the dome/i).first()).toBeVisible();
 
-    await page.getByRole('button', { name: /cancel booking/i }).first().click();
+    await page
+      .getByRole('button', { name: /cancel booking/i })
+      .first()
+      .click();
     await expect(page.getByText(/confirm cancellation/i)).toBeVisible();
     await page.getByRole('button', { name: /yes, cancel booking/i }).click();
 
@@ -59,7 +62,10 @@ test.describe('Stagecraft End-to-End Journeys', () => {
     await expect(page.getByText('CANCELLED').first()).toBeVisible();
 
     // Verify seats restored on event details
-    await page.getByRole('link', { name: /nocturne symphony under the dome/i }).first().click();
+    await page
+      .getByRole('link', { name: /nocturne symphony under the dome/i })
+      .first()
+      .click();
     await expect(page.getByText(`${initialAvailable} /`)).toBeVisible();
 
     // Sign out and log back in

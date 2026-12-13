@@ -1,7 +1,11 @@
 import { Prisma } from '@prisma/client';
 import { AppError } from '../errors/AppError';
 import { eventRepository, serializeEvent, SerializedEvent } from '../repositories/event.repository';
-import { CreateEventInput, SearchEventsInput, UpdateEventInput } from '../validators/event.validator';
+import {
+  CreateEventInput,
+  SearchEventsInput,
+  UpdateEventInput,
+} from '../validators/event.validator';
 
 export interface PaginationMeta {
   page: number;

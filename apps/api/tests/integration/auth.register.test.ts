@@ -30,7 +30,9 @@ describe('POST /api/auth/register', () => {
 
     const cookies = response.headers['set-cookie'];
     expect(cookies).toBeDefined();
-    expect(cookies.some((cookie: string) => cookie.startsWith('token=') && cookie.includes('HttpOnly'))).toBe(true);
+    expect(
+      cookies.some((cookie: string) => cookie.startsWith('token=') && cookie.includes('HttpOnly')),
+    ).toBe(true);
 
     const saved = await prisma.user.findUnique({
       where: { email: 'priya.sharma@example.com' },

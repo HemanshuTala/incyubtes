@@ -25,7 +25,9 @@ export function AdminDashboardPage() {
   const [seatModalEvent, setSeatModalEvent] = useState<EventItem | null>(null);
   const [seatsToAdd, setSeatsToAdd] = useState('25');
   const [deleteTarget, setDeleteTarget] = useState<EventItem | null>(null);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
+    null,
+  );
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-events', searchTerm, categoryFilter, includePast],
@@ -160,7 +162,9 @@ export function AdminDashboardPage() {
         <PageLoader label="Loading events..." />
       ) : isError ? (
         <div className="bg-[var(--color-paper)] border border-[var(--color-border)] p-8 text-center">
-          <p className="text-sm text-[var(--color-ink-muted)] mb-4">Unable to load admin event list.</p>
+          <p className="text-sm text-[var(--color-ink-muted)] mb-4">
+            Unable to load admin event list.
+          </p>
           <button
             type="button"
             onClick={() => void refetch()}
@@ -171,7 +175,9 @@ export function AdminDashboardPage() {
         </div>
       ) : events.length === 0 ? (
         <div className="bg-[var(--color-paper)] border border-[var(--color-border)] p-10 text-center">
-          <p className="text-sm text-[var(--color-ink-muted)]">No events match your current filters.</p>
+          <p className="text-sm text-[var(--color-ink-muted)]">
+            No events match your current filters.
+          </p>
         </div>
       ) : (
         <div className="bg-[var(--color-paper)] border border-[var(--color-border)] overflow-x-auto">
@@ -199,9 +205,13 @@ export function AdminDashboardPage() {
                     >
                       {event.name}
                     </Link>
-                    <span className="text-xs text-[var(--color-ink-muted)] block">{event.venue}</span>
+                    <span className="text-xs text-[var(--color-ink-muted)] block">
+                      {event.venue}
+                    </span>
                   </td>
-                  <td className="py-4 px-4 text-xs font-medium">{getCategoryLabel(event.category)}</td>
+                  <td className="py-4 px-4 text-xs font-medium">
+                    {getCategoryLabel(event.category)}
+                  </td>
                   <td className="py-4 px-4 text-xs text-[var(--color-ink-muted)] whitespace-nowrap">
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5" />
@@ -212,8 +222,13 @@ export function AdminDashboardPage() {
                     {formatCurrency(event.ticketPrice)}
                   </td>
                   <td className="py-4 px-4 font-[var(--font-mono)] text-xs whitespace-nowrap">
-                    <span className="font-semibold text-[var(--color-ink)]">{event.availableSeats}</span>
-                    <span className="text-[var(--color-ink-muted)]"> / {event.totalSeats} avail</span>
+                    <span className="font-semibold text-[var(--color-ink)]">
+                      {event.availableSeats}
+                    </span>
+                    <span className="text-[var(--color-ink-muted)]">
+                      {' '}
+                      / {event.totalSeats} avail
+                    </span>
                   </td>
                   <td className="py-4 px-4">
                     <div className="flex items-center justify-end gap-2">
@@ -266,7 +281,10 @@ export function AdminDashboardPage() {
               <strong className="text-[var(--color-ink)]">{seatModalEvent.name}</strong>.
             </p>
             <div>
-              <label htmlFor="add-seats-input" className="block text-xs font-semibold uppercase mb-1.5">
+              <label
+                htmlFor="add-seats-input"
+                className="block text-xs font-semibold uppercase mb-1.5"
+              >
                 Seats to Add
               </label>
               <input

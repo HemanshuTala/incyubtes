@@ -130,14 +130,12 @@ export const searchEventsSchema = z
   })
   .refine(
     (data) =>
-      data.minPrice === undefined ||
-      data.maxPrice === undefined ||
-      data.minPrice <= data.maxPrice,
+      data.minPrice === undefined || data.maxPrice === undefined || data.minPrice <= data.maxPrice,
     { message: 'minPrice cannot exceed maxPrice', path: ['minPrice'] },
   )
-  .refine(
-    (data) => !data.startDate || !data.endDate || data.startDate <= data.endDate,
-    { message: 'startDate cannot be after endDate', path: ['startDate'] },
-  );
+  .refine((data) => !data.startDate || !data.endDate || data.startDate <= data.endDate, {
+    message: 'startDate cannot be after endDate',
+    path: ['startDate'],
+  });
 
 export type SearchEventsInput = z.infer<typeof searchEventsSchema>;

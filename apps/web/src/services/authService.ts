@@ -9,7 +9,10 @@ export interface AuthPayload {
 export const authService = {
   async register(input: { name: string; email: string; password: string }): Promise<AuthPayload> {
     try {
-      const response = await apiClient.post<ApiSuccessResponse<AuthPayload>>('/auth/register', input);
+      const response = await apiClient.post<ApiSuccessResponse<AuthPayload>>(
+        '/auth/register',
+        input,
+      );
       return response.data.data;
     } catch (error) {
       throw extractApiError(error);

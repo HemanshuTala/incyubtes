@@ -15,14 +15,15 @@ const eventFormSchema = z
     name: z.string().trim().min(2, 'Event title must be at least 2 characters').max(200),
     description: z.string().trim().min(10, 'Description must be at least 10 characters').max(5000),
     venue: z.string().trim().min(2, 'Venue must be at least 2 characters').max(200),
-    imageUrl: z
-      .union([z.string().trim().url('Image URL must be valid'), z.literal('')])
-      .optional(),
+    imageUrl: z.union([z.string().trim().url('Image URL must be valid'), z.literal('')]).optional(),
     category: z.enum(['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE', 'OTHER']),
     startAt: z.string().min(1, 'Start date and time is required'),
     endAt: z.string().optional(),
     ticketPrice: z.coerce.number().min(0, 'Ticket price cannot be negative'),
-    totalSeats: z.coerce.number().int('Total seats must be a whole integer').min(0, 'Must be 0 or more'),
+    totalSeats: z.coerce
+      .number()
+      .int('Total seats must be a whole integer')
+      .min(0, 'Must be 0 or more'),
   })
   .refine(
     (data) => !data.endAt || new Date(data.endAt).getTime() > new Date(data.startAt).getTime(),
@@ -168,12 +169,17 @@ export function AdminEventFormPage() {
                 className="w-full px-3.5 py-2.5 border border-[var(--color-border)] font-[var(--font-mono)] text-sm"
               />
               {errors.eventCode && (
-                <p className="text-xs text-[var(--color-accent)] mt-1">{errors.eventCode.message}</p>
+                <p className="text-xs text-[var(--color-accent)] mt-1">
+                  {errors.eventCode.message}
+                </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="event-category" className="block text-xs font-semibold uppercase mb-1.5">
+              <label
+                htmlFor="event-category"
+                className="block text-xs font-semibold uppercase mb-1.5"
+              >
                 Category
               </label>
               <select
@@ -286,7 +292,9 @@ export function AdminEventFormPage() {
                 className="w-full px-3.5 py-2.5 border border-[var(--color-border)] font-[var(--font-mono)] text-sm"
               />
               {errors.ticketPrice && (
-                <p className="text-xs text-[var(--color-accent)] mt-1">{errors.ticketPrice.message}</p>
+                <p className="text-xs text-[var(--color-accent)] mt-1">
+                  {errors.ticketPrice.message}
+                </p>
               )}
             </div>
 
@@ -303,13 +311,18 @@ export function AdminEventFormPage() {
                 className="w-full px-3.5 py-2.5 border border-[var(--color-border)] font-[var(--font-mono)] text-sm"
               />
               {errors.totalSeats && (
-                <p className="text-xs text-[var(--color-accent)] mt-1">{errors.totalSeats.message}</p>
+                <p className="text-xs text-[var(--color-accent)] mt-1">
+                  {errors.totalSeats.message}
+                </p>
               )}
             </div>
           </div>
 
           <div>
-            <label htmlFor="event-description" className="block text-xs font-semibold uppercase mb-1.5">
+            <label
+              htmlFor="event-description"
+              className="block text-xs font-semibold uppercase mb-1.5"
+            >
               Description
             </label>
             <textarea
@@ -320,7 +333,9 @@ export function AdminEventFormPage() {
               className="w-full px-3.5 py-2.5 border border-[var(--color-border)] text-sm"
             />
             {errors.description && (
-              <p className="text-xs text-[var(--color-accent)] mt-1">{errors.description.message}</p>
+              <p className="text-xs text-[var(--color-accent)] mt-1">
+                {errors.description.message}
+              </p>
             )}
           </div>
 

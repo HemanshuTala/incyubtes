@@ -36,7 +36,9 @@ describe('Authentication Login & JWT Middleware', () => {
 
     const cookies = response.headers['set-cookie'];
     expect(cookies).toBeDefined();
-    expect(cookies.some((cookie: string) => cookie.startsWith('token=') && cookie.includes('HttpOnly'))).toBe(true);
+    expect(
+      cookies.some((cookie: string) => cookie.startsWith('token=') && cookie.includes('HttpOnly')),
+    ).toBe(true);
   });
 
   it('rejects incorrect password with 401', async () => {

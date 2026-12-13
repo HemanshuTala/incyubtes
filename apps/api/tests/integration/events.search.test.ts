@@ -79,9 +79,7 @@ describe('GET /api/events/search', () => {
     const startDate = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString();
     const endDate = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString();
 
-    const response = await request(app)
-      .get('/api/events/search')
-      .query({ startDate, endDate });
+    const response = await request(app).get('/api/events/search').query({ startDate, endDate });
 
     expect(response.status).toBe(200);
     expect(response.body.data.events).toHaveLength(1);

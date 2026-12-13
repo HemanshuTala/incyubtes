@@ -19,10 +19,7 @@ export const bookingService = {
     return bookings.map(serializeBooking);
   },
 
-  async cancelBooking(params: {
-    bookingId: string;
-    userId: string;
-  }): Promise<SerializedBooking> {
+  async cancelBooking(params: { bookingId: string; userId: string }): Promise<SerializedBooking> {
     const cancelled = await bookingRepository.cancelBookingTransaction(params);
     return serializeBooking(cancelled);
   },

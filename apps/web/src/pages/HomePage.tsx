@@ -43,14 +43,15 @@ export function HomePage() {
   const pagination = data?.pagination;
   const hasActiveSearch = Boolean(
     filters.q ||
-      filters.venue ||
-      filters.category ||
-      filters.startDate ||
-      filters.endDate ||
-      filters.minPrice ||
-      filters.maxPrice,
+    filters.venue ||
+    filters.category ||
+    filters.startDate ||
+    filters.endDate ||
+    filters.minPrice ||
+    filters.maxPrice,
   );
-  const featuredEvent = !hasActiveSearch && filters.page === 1 && events.length > 0 ? events[0] : null;
+  const featuredEvent =
+    !hasActiveSearch && filters.page === 1 && events.length > 0 ? events[0] : null;
   const gridEvents = featuredEvent ? events.slice(1) : events;
 
   return (

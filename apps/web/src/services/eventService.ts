@@ -94,7 +94,9 @@ export const eventService = {
     }
   },
 
-  async deleteEvent(id: string): Promise<{ event: EventItem; activeConfirmedBookings: number; message: string }> {
+  async deleteEvent(
+    id: string,
+  ): Promise<{ event: EventItem; activeConfirmedBookings: number; message: string }> {
     try {
       const response = await apiClient.delete<
         ApiSuccessResponse<{ event: EventItem; activeConfirmedBookings: number }>

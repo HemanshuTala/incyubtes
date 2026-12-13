@@ -66,7 +66,10 @@ export function RegisterPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div>
-            <label htmlFor="register-name" className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="register-name"
+              className="block text-xs font-semibold uppercase tracking-wider mb-1.5"
+            >
               Full Name
             </label>
             <input
@@ -83,7 +86,10 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="register-email" className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="register-email"
+              className="block text-xs font-semibold uppercase tracking-wider mb-1.5"
+            >
               Email Address
             </label>
             <input
@@ -100,7 +106,10 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="register-password" className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="register-password"
+              className="block text-xs font-semibold uppercase tracking-wider mb-1.5"
+            >
               Password
             </label>
             <div className="relative">
@@ -137,7 +146,10 @@ export function RegisterPage() {
 
         <p className="mt-6 pt-5 border-t border-[var(--color-border)] text-xs text-[var(--color-ink-muted)] text-center">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-[var(--color-ink)] hover:text-[var(--color-accent)]">
+          <Link
+            to="/login"
+            className="font-semibold text-[var(--color-ink)] hover:text-[var(--color-accent)]"
+          >
             Sign in
           </Link>
         </p>

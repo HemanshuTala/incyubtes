@@ -21,7 +21,10 @@ export function EventCard({ event }: EventCardProps) {
 
   return (
     <article className="group bg-[var(--color-paper)] border border-[var(--color-border)] hover:border-[var(--color-ink)] transition-colors flex flex-col">
-      <Link to={`/events/${event.id}`} className="block relative aspect-[16/10] overflow-hidden bg-[var(--color-surface)]">
+      <Link
+        to={`/events/${event.id}`}
+        className="block relative aspect-[16/10] overflow-hidden bg-[var(--color-surface)]"
+      >
         <img
           src={getEventImage(event.imageUrl, event.category)}
           alt={event.name}
@@ -64,7 +67,10 @@ export function EventCard({ event }: EventCardProps) {
             <span className="font-[var(--font-mono)] text-[11px]">{event.eventCode}</span>
           </div>
 
-          <Link to={`/events/${event.id}`} className="block group-hover:text-[var(--color-accent)] transition-colors">
+          <Link
+            to={`/events/${event.id}`}
+            className="block group-hover:text-[var(--color-accent)] transition-colors"
+          >
             <h3 className="text-xl font-semibold leading-snug line-clamp-2 mb-2">{event.name}</h3>
           </Link>
 

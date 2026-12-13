@@ -16,9 +16,8 @@ export const bookingService = {
 
   async getMyBookings(): Promise<BookingItem[]> {
     try {
-      const response = await apiClient.get<ApiSuccessResponse<{ bookings: BookingItem[] }>>(
-        '/bookings/me',
-      );
+      const response =
+        await apiClient.get<ApiSuccessResponse<{ bookings: BookingItem[] }>>('/bookings/me');
       return response.data.data.bookings;
     } catch (error) {
       throw extractApiError(error);

@@ -7,7 +7,8 @@ export function Footer() {
         <div>
           <p className="font-[var(--font-display)] text-lg font-semibold">Stagecraft</p>
           <p className="text-xs text-[var(--color-ink-muted)] mt-1">
-            Curated concerts, theatre, conferences &amp; live experiences backed by transactional seat reservations.
+            Curated concerts, theatre, conferences &amp; live experiences backed by transactional
+            seat reservations.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-6 text-xs text-[var(--color-ink-muted)]">

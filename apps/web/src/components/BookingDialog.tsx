@@ -158,13 +158,17 @@ export function BookingDialog({ event, isOpen, onClose, onBooked }: BookingDialo
 
                 <div className="bg-[var(--color-surface)]/70 border border-[var(--color-border)] p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-[var(--color-ink-muted)] block">Price per ticket</span>
+                    <span className="text-xs text-[var(--color-ink-muted)] block">
+                      Price per ticket
+                    </span>
                     <span className="font-[var(--font-mono)] text-base font-semibold">
                       {formatCurrency(event.ticketPrice)}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-xs text-[var(--color-ink-muted)] block">Availability</span>
+                    <span className="text-xs text-[var(--color-ink-muted)] block">
+                      Availability
+                    </span>
                     <span className="text-sm font-medium">{event.availableSeats} seats left</span>
                   </div>
                 </div>
@@ -212,7 +216,9 @@ export function BookingDialog({ event, isOpen, onClose, onBooked }: BookingDialo
                 </div>
 
                 <div className="pt-4 border-t border-[var(--color-border)] flex items-center justify-between">
-                  <span className="text-sm font-medium text-[var(--color-ink-muted)]">Total Amount</span>
+                  <span className="text-sm font-medium text-[var(--color-ink-muted)]">
+                    Total Amount
+                  </span>
                   <span
                     data-testid="booking-total-price"
                     className="font-[var(--font-mono)] text-2xl font-semibold"

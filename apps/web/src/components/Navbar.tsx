@@ -16,7 +16,9 @@ export function Navbar() {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium transition-colors ${
-      isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+      isActive
+        ? 'text-[var(--color-accent)]'
+        : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
     }`;
 
   return (

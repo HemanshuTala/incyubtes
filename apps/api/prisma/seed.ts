@@ -145,7 +145,9 @@ async function main() {
     });
   }
 
-  console.log(`Seeded admin (${admin.email}), demo user (${demoUserEmail}), and ${seedEvents.length} events.`);
+  console.log(
+    `Seeded admin (${admin.email}), demo user (${demoUserEmail}), and ${seedEvents.length} events.`,
+  );
 }
 
 main()

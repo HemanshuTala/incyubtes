@@ -68,7 +68,10 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div>
-            <label htmlFor="login-email" className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="login-email"
+              className="block text-xs font-semibold uppercase tracking-wider mb-1.5"
+            >
               Email Address
             </label>
             <input
@@ -85,7 +88,10 @@ export function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="login-password"
+              className="block text-xs font-semibold uppercase tracking-wider mb-1.5"
+            >
               Password
             </label>
             <div className="relative">
@@ -122,7 +128,10 @@ export function LoginPage() {
 
         <p className="mt-6 pt-5 border-t border-[var(--color-border)] text-xs text-[var(--color-ink-muted)] text-center">
           New to Stagecraft?{' '}
-          <Link to="/register" className="font-semibold text-[var(--color-ink)] hover:text-[var(--color-accent)]">
+          <Link
+            to="/register"
+            className="font-semibold text-[var(--color-ink)] hover:text-[var(--color-accent)]"
+          >
             Create an account
           </Link>
         </p>

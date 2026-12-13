@@ -7,19 +7,19 @@ import { PageLoader } from '../components/LoadingState';
 import { bookingService } from '../services/bookingService';
 import { extractApiError } from '../services/apiClient';
 import { BookingItem } from '../types/api';
-import {
-  formatCurrency,
-  formatEventDate,
-  formatEventTime,
-  isPastEvent,
-} from '../utils/formatters';
+import { formatCurrency, formatEventDate, formatEventTime, isPastEvent } from '../utils/formatters';
 
 export function MyBookingsPage() {
   const queryClient = useQueryClient();
   const [confirmTarget, setConfirmTarget] = useState<BookingItem | null>(null);
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const { data: bookings, isLoading, isError, refetch } = useQuery({
+  const {
+    data: bookings,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['my-bookings'],
     queryFn: () => bookingService.getMyBookings(),
   });
@@ -144,7 +144,10 @@ export function MyBookingsPage() {
                       event.deletedAt ? (
                         event.name
                       ) : (
-                        <Link to={`/events/${event.id}`} className="hover:text-[var(--color-accent)]">
+                        <Link
+                          to={`/events/${event.id}`}
+                          className="hover:text-[var(--color-accent)]"
+                        >
                           {event.name}
                         </Link>
                       )
@@ -168,7 +171,8 @@ export function MyBookingsPage() {
 
                   <p className="text-xs text-[var(--color-ink-muted)]">
                     Booked on {formatEventDate(booking.bookedAt)}
-                    {booking.cancelledAt && ` · Cancelled on ${formatEventDate(booking.cancelledAt)}`}
+                    {booking.cancelledAt &&
+                      ` · Cancelled on ${formatEventDate(booking.cancelledAt)}`}
                   </p>
                 </div>
 

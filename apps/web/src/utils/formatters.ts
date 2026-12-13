@@ -25,7 +25,10 @@ export function getCategoryLabel(category: EventCategory): string {
   return CATEGORY_LABELS[category] ?? category;
 }
 
-export function getEventImage(imageUrl: string | null | undefined, category: EventCategory): string {
+export function getEventImage(
+  imageUrl: string | null | undefined,
+  category: EventCategory,
+): string {
   return imageUrl && imageUrl.trim().length > 0 ? imageUrl : CATEGORY_FALLBACK_IMAGES[category];
 }
 
@@ -45,7 +48,8 @@ export function formatCurrency(amount: string | number): string {
 export function calculateDecimalTotal(unitPrice: string, tickets: number): string {
   const [wholePart, fracPart = ''] = unitPrice.trim().split('.');
   const paddedFrac = (fracPart + '00').slice(0, 2);
-  const paisePerTicket = Number.parseInt(wholePart || '0', 10) * 100 + Number.parseInt(paddedFrac, 10);
+  const paisePerTicket =
+    Number.parseInt(wholePart || '0', 10) * 100 + Number.parseInt(paddedFrac, 10);
   const totalPaise = paisePerTicket * tickets;
   const rupees = Math.floor(totalPaise / 100);
   const paise = Math.abs(totalPaise % 100)

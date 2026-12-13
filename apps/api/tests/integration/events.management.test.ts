@@ -151,7 +151,11 @@ describe('Event Management & Admin Authorization', () => {
   });
 
   it('prevents moving startAt to the past when confirmed bookings exist', async () => {
-    const event = await createTestEvent({ eventCode: 'PAST-GUARD-1', totalSeats: 50, availableSeats: 48 });
+    const event = await createTestEvent({
+      eventCode: 'PAST-GUARD-1',
+      totalSeats: 50,
+      availableSeats: 48,
+    });
     await prisma.booking.create({
       data: {
         userId: regularUserId,
@@ -175,7 +179,11 @@ describe('Event Management & Admin Authorization', () => {
   });
 
   it('allows ADMIN to soft-delete an event and hides it from discovery while keeping booking history', async () => {
-    const event = await createTestEvent({ eventCode: 'DEL-001', totalSeats: 40, availableSeats: 38 });
+    const event = await createTestEvent({
+      eventCode: 'DEL-001',
+      totalSeats: 40,
+      availableSeats: 38,
+    });
     const booking = await prisma.booking.create({
       data: {
         userId: regularUserId,
@@ -212,7 +220,11 @@ describe('Event Management & Admin Authorization', () => {
   });
 
   it('allows ADMIN to add seats atomically and rejects invalid seat amounts or non-admin users', async () => {
-    const event = await createTestEvent({ eventCode: 'SEATS-01', totalSeats: 100, availableSeats: 25 });
+    const event = await createTestEvent({
+      eventCode: 'SEATS-01',
+      totalSeats: 100,
+      availableSeats: 25,
+    });
 
     const userRes = await request(app)
       .post(`/api/events/${event.id}/add-seats`)

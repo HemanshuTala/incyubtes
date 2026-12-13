@@ -108,7 +108,9 @@ describe('Admin Authorization UI and Event Form', () => {
     );
 
     await user.click(screen.getByRole('button', { name: /publish event/i }));
-    expect(await screen.findByText(/event code must be at least 2 characters/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/event code must be at least 2 characters/i),
+    ).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/event code/i), 'ADM-2026');
     await user.type(screen.getByLabelText(/event title/i), 'Design Architecture Forum');
