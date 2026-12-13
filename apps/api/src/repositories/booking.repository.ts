@@ -118,4 +118,91 @@ export const bookingRepository = {
       orderBy: { bookedAt: 'desc' },
     });
   },
+
+  async cancelBookingTransaction(params: {
+    bookingId: string;
+    userId: string;
+  }): Promise<Booking & { event: Event }> {
+    const { bookingId, userId } = params;
+
+    return prisma.$transaction(async (tx) => {
+      const lockedRows = await tx.$queryRaw<
+        Array<{
+          id: string;
+          userId: string;
+          eventId: string;
+          tickets: number;
+          status: BookingStatus;
+        }>
+      >`
+        SELECT "id", "user_id" AS "userId", "event_id" AS "eventId", "tickets", "status"
+        FROM "bookings"
+        WHERE "id" = ${bookingId}::uuid
+        FOR UPDATE
+      `;
+
+      if (lockedRows.length === 0) {
+        throw new AppError('Booking not found', 404, 'BOOKING_NOT_FOUND');
+      }
+
+      const lockedBooking = lockedRows[0];
+
+      if (lockedBooking.userId !== userId) {
+        throw new AppError(
+          'You do not have permission to cancel this booking',
+          403,
+          'FORBIDDEN',
+        );
+      }
+
+      if (lockedBooking.status === BookingStatus.CANCELLED) {
+        throw new AppError('Booking has already been cancelled', 409, 'BOOKING_ALREADY_CANCELLED');
+      }
+
+      const eventRows = await tx.$queryRaw<Array<{ id: string; startAt: Date }>>`
+        SELECT "id", "start_at" AS "startAt"
+        FROM "events"
+        WHERE "id" = ${lockedBooking.eventId}::uuid
+        FOR UPDATE
+      `;
+
+      if (eventRows.length === 0) {
+        throw new AppError('Associated event not found', 404, 'EVENT_NOT_FOUND');
+      }
+
+      if (eventRows[0].startAt <= new Date()) {
+        throw new AppError(
+          'Cannot cancel booking after the event has started',
+          409,
+          'EVENT_ALREADY_STARTED',
+        );
+      }
+
+      const updatedBooking = await tx.booking.update({
+        where: { id: bookingId },
+        data: {
+          status: BookingStatus.CANCELLED,
+          cancelledAt: new Date(),
+        },
+      });
+
+      await tx.$executeRaw`
+        UPDATE "events"
+        SET "available_seats" = "available_seats" + ${lockedBooking.tickets},
+            "updated_at" = NOW()
+        WHERE "id" = ${lockedBooking.eventId}::uuid
+      `;
+
+      const refreshed = await tx.booking.findUnique({
+        where: { id: updatedBooking.id },
+        include: { event: true },
+      });
+
+      if (!refreshed) {
+        throw new AppError('Booking not found after update', 404, 'BOOKING_NOT_FOUND');
+      }
+
+      return refreshed;
+    });
+  },
 };
