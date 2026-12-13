@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env';
 import { errorHandler } from './middleware/errorHandler';
+import authRoutes from './routes/auth.routes';
 import { sendSuccess } from './utils/apiResponse';
 
 export function createApp(): Express {
@@ -22,6 +23,8 @@ export function createApp(): Express {
   app.get('/api/health', (_req: Request, res: Response) => {
     sendSuccess(res, 200, 'Service is healthy', { status: 'ok' });
   });
+
+  app.use('/api/auth', authRoutes);
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({
