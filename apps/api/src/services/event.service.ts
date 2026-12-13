@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { AppError } from '../errors/AppError';
 import { eventRepository, serializeEvent, SerializedEvent } from '../repositories/event.repository';
-import { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
+import { CreateEventInput, SearchEventsInput, UpdateEventInput } from '../validators/event.validator';
 
 export interface PaginationMeta {
   page: number;
@@ -29,6 +29,22 @@ export const eventService = {
         limit,
         total,
         totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
+  },
+
+  async searchEvents(
+    filters: SearchEventsInput,
+  ): Promise<{ events: SerializedEvent[]; pagination: PaginationMeta }> {
+    const { events, total } = await eventRepository.searchEvents(filters);
+
+    return {
+      events: events.map(serializeEvent),
+      pagination: {
+        page: filters.page,
+        limit: filters.limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / filters.limit)),
       },
     };
   },

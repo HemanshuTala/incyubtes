@@ -82,6 +82,87 @@ export const eventRepository = {
     return { events, total };
   },
 
+  async searchEvents(filters: {
+    q?: string;
+    name?: string;
+    venue?: string;
+    category?: EventCategory;
+    startDate?: Date;
+    endDate?: Date;
+    minPrice?: number;
+    maxPrice?: number;
+    includePast: boolean;
+    page: number;
+    limit: number;
+    sortBy: 'startAt' | 'ticketPrice' | 'name' | 'availableSeats';
+    sortOrder: 'asc' | 'desc';
+  }): Promise<{ events: Event[]; total: number }> {
+    const andConditions: Prisma.EventWhereInput[] = [{ deletedAt: null }];
+
+    if (!filters.includePast && !filters.startDate) {
+      andConditions.push({ startAt: { gte: new Date() } });
+    }
+
+    if (filters.q) {
+      andConditions.push({
+        OR: [
+          { name: { contains: filters.q, mode: 'insensitive' } },
+          { venue: { contains: filters.q, mode: 'insensitive' } },
+          { eventCode: { contains: filters.q, mode: 'insensitive' } },
+          { description: { contains: filters.q, mode: 'insensitive' } },
+        ],
+      });
+    }
+
+    if (filters.name) {
+      andConditions.push({ name: { contains: filters.name, mode: 'insensitive' } });
+    }
+
+    if (filters.venue) {
+      andConditions.push({ venue: { contains: filters.venue, mode: 'insensitive' } });
+    }
+
+    if (filters.category) {
+      andConditions.push({ category: filters.category });
+    }
+
+    if (filters.startDate || filters.endDate) {
+      andConditions.push({
+        startAt: {
+          ...(filters.startDate ? { gte: filters.startDate } : {}),
+          ...(filters.endDate ? { lte: filters.endDate } : {}),
+        },
+      });
+    }
+
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      andConditions.push({
+        ticketPrice: {
+          ...(filters.minPrice !== undefined
+            ? { gte: new Prisma.Decimal(filters.minPrice.toFixed(2)) }
+            : {}),
+          ...(filters.maxPrice !== undefined
+            ? { lte: new Prisma.Decimal(filters.maxPrice.toFixed(2)) }
+            : {}),
+        },
+      });
+    }
+
+    const where: Prisma.EventWhereInput = { AND: andConditions };
+
+    const [events, total] = await Promise.all([
+      prisma.event.findMany({
+        where,
+        orderBy: { [filters.sortBy]: filters.sortOrder },
+        skip: (filters.page - 1) * filters.limit,
+        take: filters.limit,
+      }),
+      prisma.event.count({ where }),
+    ]);
+
+    return { events, total };
+  },
+
   async createEvent(data: Prisma.EventCreateInput): Promise<Event> {
     return prisma.event.create({ data });
   },

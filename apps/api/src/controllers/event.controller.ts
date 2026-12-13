@@ -4,6 +4,7 @@ import { sendSuccess } from '../utils/apiResponse';
 import {
   addSeatsSchema,
   createEventSchema,
+  searchEventsSchema,
   updateEventSchema,
   uuidParamSchema,
 } from '../validators/event.validator';
@@ -17,6 +18,16 @@ export const eventController = {
 
       const data = await eventService.listUpcomingEvents({ page, limit, includePast });
       sendSuccess(res, 200, 'Events fetched successfully', data);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async search(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const filters = searchEventsSchema.parse(req.query);
+      const data = await eventService.searchEvents(filters);
+      sendSuccess(res, 200, 'Events filtered successfully', data);
     } catch (error) {
       next(error);
     }

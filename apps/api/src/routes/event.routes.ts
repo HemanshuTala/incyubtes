@@ -6,6 +6,7 @@ import { authenticate, requireRole } from '../middleware/auth.middleware';
 const router = Router();
 
 router.get('/', eventController.list);
+router.get('/search', eventController.search);
 router.get('/:id', eventController.getById);
 
 router.post('/', authenticate, requireRole(Role.ADMIN), eventController.create);

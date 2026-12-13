@@ -91,3 +91,53 @@ export const addSeatsSchema = z.object({
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type AddSeatsInput = z.infer<typeof addSeatsSchema>;
+
+function parseDateBoundary(value: string, endOfDay: boolean): Date {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    return new Date(`${value.trim()}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}Z`);
+  }
+  return new Date(value);
+}
+
+export const searchEventsSchema = z
+  .object({
+    q: z.string().trim().max(120).optional(),
+    name: z.string().trim().max(120).optional(),
+    venue: z.string().trim().max(120).optional(),
+    category: z.nativeEnum(EventCategory).optional(),
+    startDate: z
+      .string()
+      .trim()
+      .optional()
+      .refine((v) => !v || !Number.isNaN(Date.parse(v)), 'Invalid startDate')
+      .transform((v) => (v ? parseDateBoundary(v, false) : undefined)),
+    endDate: z
+      .string()
+      .trim()
+      .optional()
+      .refine((v) => !v || !Number.isNaN(Date.parse(v)), 'Invalid endDate')
+      .transform((v) => (v ? parseDateBoundary(v, true) : undefined)),
+    minPrice: z.coerce.number().min(0, 'minPrice cannot be negative').optional(),
+    maxPrice: z.coerce.number().min(0, 'maxPrice cannot be negative').optional(),
+    includePast: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((v) => v === 'true'),
+    page: z.coerce.number().int().min(1, 'Page must be at least 1').default(1),
+    limit: z.coerce.number().int().min(1).max(50, 'Limit cannot exceed 50').default(12),
+    sortBy: z.enum(['startAt', 'ticketPrice', 'name', 'availableSeats']).default('startAt'),
+    sortOrder: z.enum(['asc', 'desc']).default('asc'),
+  })
+  .refine(
+    (data) =>
+      data.minPrice === undefined ||
+      data.maxPrice === undefined ||
+      data.minPrice <= data.maxPrice,
+    { message: 'minPrice cannot exceed maxPrice', path: ['minPrice'] },
+  )
+  .refine(
+    (data) => !data.startDate || !data.endDate || data.startDate <= data.endDate,
+    { message: 'startDate cannot be after endDate', path: ['startDate'] },
+  );
+
+export type SearchEventsInput = z.infer<typeof searchEventsSchema>;
